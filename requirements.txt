@@ -10,3 +10,7 @@ langchain>=0.3.0
 langchain-core>=0.3.0
 openai>=1.40.0
 kagglehub>=0.3.0
+flask>=3.0.0
+spotipy>=2.23.0
+requests>=2.31.0
+python-dotenv>=1.0.0

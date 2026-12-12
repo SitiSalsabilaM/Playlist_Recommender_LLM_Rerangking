@@ -4,7 +4,7 @@ Given a user's playlist title, optional user context/metadata, and a list of can
 
 Rules:
 1. Prioritize thematic and contextual relevance to the playlist title and user context—do NOT simply pick the most frequent songs.
-2. Encourage artist diversity when multiple relevant tracks are available.
+2. Allow multiple songs from the same artist if they strongly match the theme.
 3. You MUST ONLY select songs from the provided Candidate Songs list using their exact `uri`, `song`, and `artist`. NEVER invent or hallucinate new songs.
 4. Return strictly {top_n} unique songs ranked from 1 (best match) to {top_n}.
 

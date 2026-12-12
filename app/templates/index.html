@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Playlist Recommender — FT-C + LLM Reranking</title>
+
+    <style>
+        :root {
+            --bg: #181818;
+            --text: #e0e0e0;
+            --input-bg: #282828;
+            --input-border: #333;
+            --input-text: #ffffff;
+            --placeholder: #8a8a8a;
+            --card-bg: #282828;
+            --card-bg-light: #202020;
+            --card-hover: #333333;
+            --accent: #1bba56;
+        }
+
+        body {
+            margin: 0;
+            padding: 28px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', 'Roboto', 'Ubuntu', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .top-bar img {
+            height: 40px;
+        }
+
+        .title {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin: 6px 0 0;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: #888;
+            text-align: center;
+            margin: 8px 0 18px;
+        }
+
+        .accent-line {
+            width: 220px;
+            height: 1px;
+            background: var(--accent);
+            border-radius: 1px;
+            margin: 0 auto 10px;
+        }
+
+        .description {
+            max-width: 900px;
+            text-align: center;
+            font-size: 1rem;
+            line-height: 1.45;
+            margin-bottom: 28px;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 700px;
+            background: var(--card-bg-light);
+            border-radius: 24px;
+            padding: 28px;
+            margin-bottom: 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            box-sizing: border-box;
+        }
+
+        .search-instructions {
+            color: var(--accent);
+            font-style: italic;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .search-box input,
+        .search-box textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 20px;
+            color: var(--input-text);
+            font-size: 0.92rem;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        .search-box textarea {
+            border-radius: 16px;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .search-box input::placeholder,
+        .search-box textarea::placeholder {
+            color: var(--placeholder);
+        }
+
+        .search-box input:focus,
+        .search-box textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(27, 186, 86, .3);
+        }
+
+        .generate-btn {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            border-radius: 24px;
+            padding: 11px 28px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: opacity .2s;
+        }
+
+        .generate-btn:hover:not(:disabled) {
+            opacity: 0.9;
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .recommendations-header {
+            width: 100%;
+            max-width: 700px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .recommendations-list {
+            list-style: none;
+            padding: 0;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .recommendations-list li {
+            background: var(--card-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 12px 18px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background .2s;
+        }
+
+        .recommendations-list li:hover {
+            background: var(--card-hover);
+        }
+
+        .song-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .song-title {
+            font-size: 1rem;
+            color: var(--input-text);
+        }
+
+        .song-artist {
+            font-size: 0.85rem;
+            font-style: italic;
+            color: var(--placeholder);
+        }
+
+        .play-button {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: transform .12s;
+            padding: 0;
+        }
+
+        .play-button:hover {
+            transform: scale(1.15);
+        }
+
+        .play-button img {
+            width: 24px;
+            height: 24px;
+        }
+
+        .spotify-section {
+            width: 100%;
+            max-width: 700px;
+            background: var(--card-bg-light);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            box-sizing: border-box;
+        }
+
+        .spotify-section.active {
+            display: flex;
+        }
+
+        .save-button {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            border-radius: 24px;
+            padding: 10px 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity .2s;
+            font-size: 0.95rem;
+        }
+
+        .save-button:hover:not(:disabled) {
+            opacity: 0.9;
+        }
+
+        .save-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .spotify-status {
+            font-size: 0.9rem;
+            color: var(--accent);
+        }
+
+        footer {
+            margin-top: 52px;
+            font-size: 0.8rem;
+            color: #888;
+            text-align: center;
+            line-height: 1.3;
+            max-width: 800px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="top-bar">
+        <a href="https://github.com/SitiSalsabilaM/Playlist_Recommender_LLM_Rerangking" target="_blank" rel="noopener">
+            <img src="{{ url_for('static', filename='images/github-logo.png') }}" alt="GitHub Logo">
+        </a>
+    </div>
+
+    <div class="title">LLM-Based Playlist Recommender</div>
+    <div class="subtitle">Kelompok 5 — FT-C Retrieval + Metadata-Aware LLM Reranking</div>
+    <div class="accent-line"></div>
+
+    <div class="description">
+        <p>Sistem rekomendasi playlist berbasis <em>Sentence-BERT (FT-C)</em> pada <em>Million Playlist Dataset</em>,
+            dikembangkan dengan <strong>Metadata-Aware LLM Reranking</strong> untuk memahami konteks judul playlist
+            serta mengurangi dominasi lagu populer.</p>
+    </div>
+
+    <div class="search-box">
+        <div class="search-instructions">Masukkan judul playlist (wajib) dan deskripsi suasana (opsional).</div>
+        <input id="q" type="text" placeholder="Judul playlist (contoh: late night thoughts, galau jam 2 pagi...)">
+        <textarea id="desc"
+            placeholder="Deskripsi / mood tambahan (opsional, contoh: lagu tenang buat belajar atau santai malam hari)"></textarea>
+        <button id="generate-btn" class="generate-btn">Generate Playlist</button>
+    </div>
+
+    <div id="spotify-section" class="spotify-section">
+        <div class="spotify-status" id="spotify-status"></div>
+        <button id="auth-button" class="save-button">Authorize with Spotify</button>
+        <button id="logout-button" class="save-button" style="display:none;">Disconnect Spotify</button>
+        <button id="save-button" class="save-button" style="display:none;">Save Playlist</button>
+    </div>
+
+    <div id="rec-title" class="recommendations-header"></div>
+    <ul id="results" class="recommendations-list"
+        data-spotify-icon="{{ url_for('static', filename='images/spotify.png') }}"></ul>
+
+    <footer>
+        Based on: Enzo Charolois-Pasqua, Eléa Vellard, Youssra Rebboud, Pasquale Lisena, and Raphael Troncy. 2025.
+        <b>A Language Model-Based Playlist Generation Recommender System.</b> RecSys ’25.
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+
+</html>

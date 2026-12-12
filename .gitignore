@@ -11,3 +11,6 @@ venv/
 
 # Jupyter Notebook
 .ipynb_checkpoints/
+
+# Logs
+logs/

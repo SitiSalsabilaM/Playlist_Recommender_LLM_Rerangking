@@ -2,14 +2,13 @@
 
 paths:
   # Ekstrak dari Zenodo (https://zenodo.org/records/15837980)
-  ftc_model_dir: "./assets/zenodo/fine_tuned_model"
+  ftc_model_dir: "../../playlist-generation/fine_tuned_model_no_scheduler_2"
   base_model_name: "sentence-transformers/all-MiniLM-L6-v2"
-  playlist_embeddings_pkl: "./assets/zenodo/playlists_embeddings.pkl"
+  playlist_embeddings_pkl: "../../playlist-generation/playlists_embeddings_scheduler.pkl"
 
-  # Dataset MPD dari Kaggle (diunduh via scripts/prepare_mpd_kaggle.py)
+  # Dataset MPD lokal (sudah diekstrak json2csv.py)
   kaggle_dataset: "himanshuwagh/spotify-million"
-  # Opsional jika sudah punya CSV hasil json2csv.py
-  csv_folder: "./assets/mpd_csv"
+  csv_folder: "../../DATASET/data_bersih"
   # SQLite index agar lookup 50 playlist instan
   sqlite_db_path: "./assets/mpd_index.sqlite"
 
@@ -18,16 +17,14 @@ paths:
 
 retrieval:
   top_k_playlists: 50
-  max_candidates_for_llm: 50   # Batas kandidat unik setelah deduplikasi untuk hemat token Llama
+  max_candidates_for_llm: 50   # Batas kandidat unik setelah deduplikasi untuk hemat token LLM
   exclude_query_pid: true      # Wajib true saat evaluasi test set agar tidak bocor
 
 reranker:
   # Menggunakan OpenAI-compatible API (mis. Groq, OpenRouter, atau OpenAI) agar tidak perlu download model lokal
-  # Contoh Groq (gratis tier tersedia): base_url = "https://api.groq.com/openai/v1", model = "openai/gpt-oss-20b"
-  # Contoh OpenRouter: base_url = "https://openrouter.ai/api/v1", model = "openai/gpt-oss-20b"
   base_url: "https://api.groq.com/openai/v1"
-  api_key: ""                  # Isi di sini atau set environment variable LLM_API_KEY / GROQ_API_KEY
-  model: "openai/gpt-oss-20b"
+  api_key: ""                  # Isi di .env (GROQ_API_KEY / LLM_API_KEY) agar aman saat git push
+  model: "openai/gpt-oss-120b"
   temperature: 0.2
   top_n_recommendations: 10
   max_retries: 2

@@ -13,10 +13,12 @@ import sys
 from pathlib import Path
 
 import yaml
+from dotenv import load_dotenv
 from tqdm import tqdm
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+load_dotenv(ROOT / ".env")
 
 from src.data_store import MPDDataStore
 from src.llama_reranker import LlamaPlaylistReranker

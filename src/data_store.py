@@ -31,7 +31,7 @@ class MPDDataStore:
         self._items: Dict[str, List[str]] = {}
 
         if self.sqlite_db_path and self.sqlite_db_path.exists():
-            self._conn = sqlite3.connect(str(self.sqlite_db_path))
+            self._conn = sqlite3.connect(str(self.sqlite_db_path), check_same_thread=False)
             self._conn.row_factory = sqlite3.Row
 
     def close(self) -> None:

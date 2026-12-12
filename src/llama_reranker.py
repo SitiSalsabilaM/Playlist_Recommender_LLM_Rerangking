@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -116,12 +117,30 @@ class LlamaPlaylistReranker:
             raw = self._custom_client.invoke(rendered_prompt)
             return raw if isinstance(raw, str) else getattr(raw, "content", str(raw))
 
-        resp = self.client.chat.completions.create(
-            model=self.model_name,
-            messages=[{"role": "user", "content": rendered_prompt}],
-            temperature=self.temperature,
-        )
-        return resp.choices[0].message.content or ""
+        last_exc = None
+        for attempt in range(4):
+            try:
+                resp = self.client.chat.completions.create(
+                    model=self.model_name,
+                    messages=[{"role": "user", "content": rendered_prompt}],
+                    temperature=self.temperature,
+                )
+                return resp.choices[0].message.content or ""
+            except Exception as exc:
+                last_exc = exc
+                msg = str(exc).lower()
+                if "429" in msg or "rate_limit" in msg:
+                    m = re.search(r"try again in\s+([0-9.]+)\s*(ms|s)", msg)
+                    wait_s = 12.0
+                    if m:
+                        val = float(m.group(1))
+                        wait_s = (val / 1000.0 if m.group(2) == "ms" else val) + 1.5
+                    wait_s = max(wait_s, 5.0)
+                    print(f"Rate limit (429), waiting {wait_s:.1f}s before retry...")
+                    time.sleep(wait_s)
+                    continue
+                raise
+        raise last_exc
 
     def _invoke_and_parse(self, rendered_prompt: str, parser: PydanticOutputParser) -> Tuple[RankedSongsList, bool]:
         """Invoke LLM with retries; returns (RankedSongsList, json_valid_flag)."""
