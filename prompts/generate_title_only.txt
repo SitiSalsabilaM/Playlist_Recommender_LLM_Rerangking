@@ -1,0 +1,14 @@
+You are an expert music playlist curator.
+Given ONLY a playlist title, recommend {top_n} unique songs that best match the theme, mood, or activity of the title.
+
+Important:
+- Recommend only songs released before October 2017 for fair comparison with the Million Playlist Dataset.
+- Use "unknown" for `uri` if unknown, and provide exact `song` and `artist`.
+- Return strictly {top_n} unique songs ranked from 1 to {top_n}.
+
+Playlist Title:
+{title}
+
+{format_instructions}
+
+Strictly output ONLY valid JSON matching the schema above. Do not include any extra text.

@@ -1,0 +1,13 @@
+# Database dan file indeks berukuran besar
+assets/mpd_index.sqlite
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment
+venv/
+.env
+
+# Jupyter Notebook
+.ipynb_checkpoints/
