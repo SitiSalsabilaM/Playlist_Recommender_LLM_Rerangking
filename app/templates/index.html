@@ -183,6 +183,30 @@
             flex-direction: column;
         }
 
+        .song-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .popularity-badge {
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.14);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            white-space: nowrap;
+        }
+
+        .popularity-badge.niche {
+            background: rgba(27, 186, 86, 0.12);
+            color: #6ee7b7;
+            border-color: rgba(27, 186, 86, 0.32);
+        }
+
         .song-title {
             font-size: 1rem;
             color: var(--input-text);
@@ -254,6 +278,126 @@
             color: var(--accent);
         }
 
+        .process-panel {
+            width: 100%;
+            max-width: 700px;
+            background: var(--card-bg-light);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            box-sizing: border-box;
+        }
+
+        .process-panel.active {
+            display: flex;
+        }
+
+        .process-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .process-panel-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .context-pill {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(27, 186, 86, 0.14);
+            color: #6ee7b7;
+            border: 1px solid rgba(27, 186, 86, 0.35);
+        }
+
+        .context-pill.no-desc {
+            background: rgba(156, 163, 175, 0.14);
+            color: #d1d5db;
+            border-color: rgba(156, 163, 175, 0.3);
+        }
+
+        .process-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .process-step {
+            background: var(--card-bg);
+            border-left: 3px solid var(--accent);
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 0.86rem;
+            line-height: 1.45;
+        }
+
+        .process-step strong {
+            color: #ffffff;
+        }
+
+        .process-step.step-highlight {
+            background: rgba(245, 158, 11, 0.09);
+            border-left-color: #fbbf24;
+            border-top: 1px solid rgba(245, 158, 11, 0.25);
+            border-right: 1px solid rgba(245, 158, 11, 0.25);
+            border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+        }
+
+        .process-step.step-highlight-nodir {
+            background: rgba(56, 189, 248, 0.08);
+            border-left-color: #38bdf8;
+            border-top: 1px solid rgba(56, 189, 248, 0.22);
+            border-right: 1px solid rgba(56, 189, 248, 0.22);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            border: 1px solid #353535;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .metric-label {
+            font-size: 0.74rem;
+            color: #9ca3af;
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .metric-sub {
+            font-size: 0.72rem;
+            color: #9ca3af;
+            margin-top: 2px;
+        }
+
         footer {
             margin-top: 52px;
             font-size: 0.8rem;
@@ -298,6 +442,7 @@
     </div>
 
     <div id="rec-title" class="recommendations-header"></div>
+    <div id="process-panel" class="process-panel"></div>
     <ul id="results" class="recommendations-list"
         data-spotify-icon="{{ url_for('static', filename='images/spotify.png') }}"></ul>
 

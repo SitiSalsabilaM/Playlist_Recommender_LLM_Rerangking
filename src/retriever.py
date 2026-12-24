@@ -94,7 +94,8 @@ def build_candidates_and_voting(
     data_store: MPDDataStore,
     top_n_voting: int = 10,
     max_candidates_for_llm: int = 50,
-) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    return_stats: bool = False,
+):
     """
     Lookup tracks & metadata ONLY for the retrieved Top-K playlists.
 
@@ -150,18 +151,27 @@ def build_candidates_and_voting(
                     agg[key]["source_descriptions"].append(p_descr)
                 seen_in_this_playlist.add(key)
 
+    total_raw_tracks = sum(len(playlist_tracks.get(pid, [])) for pid in pids)
+
     if not agg:
         empty_cols = ["rank", "uri", "song", "artist", "album", "duration_ms", "occurrences"]
-        return pd.DataFrame(columns=empty_cols), pd.DataFrame(columns=empty_cols)
+        empty_pair = (pd.DataFrame(columns=empty_cols), pd.DataFrame(columns=empty_cols))
+        if return_stats:
+            return (*empty_pair, {"total_raw_tracks": 0, "total_unique_tracks": 0})
+        return empty_pair
 
     all_rows = list(agg.values())
 
     # 1. Baseline: Voting (sorted by occurrences desc, then max_playlist_sim desc)
-    voting_sorted = sorted(
+    all_voting_sorted = sorted(
         all_rows,
         key=lambda r: (r["occurrences"], r["max_playlist_sim"]),
         reverse=True,
-    )[:top_n_voting]
+    )
+    for rank, r in enumerate(all_voting_sorted, start=1):
+        r["voting_rank"] = rank
+
+    voting_sorted = all_voting_sorted[:top_n_voting]
 
     voting_records = []
     for rank, r in enumerate(voting_sorted, start=1):
@@ -174,6 +184,7 @@ def build_candidates_and_voting(
                 "album": r["album"],
                 "duration_ms": r["duration_ms"],
                 "occurrences": r["occurrences"],
+                "voting_rank": r["voting_rank"],
             }
         )
     voting_df = pd.DataFrame(voting_records)
@@ -198,10 +209,16 @@ def build_candidates_and_voting(
                 "album": r["album"],
                 "duration_ms": r["duration_ms"],
                 "occurrences": r["occurrences"],
+                "voting_rank": r["voting_rank"],
                 "source_playlists": "; ".join(r["source_playlists"]),
                 "source_descriptions": "; ".join(r["source_descriptions"]),
             }
         )
     candidates_df = pd.DataFrame(cand_records)
 
+    if return_stats:
+        return voting_df, candidates_df, {
+            "total_raw_tracks": total_raw_tracks,
+            "total_unique_tracks": len(all_rows),
+        }
     return voting_df, candidates_df

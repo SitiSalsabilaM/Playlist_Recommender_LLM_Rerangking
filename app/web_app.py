@@ -198,11 +198,12 @@ def recommend():
             playlist_title=name,
             top_k=ret_cfg["top_k_playlists"],
         )
-        voting_df, candidates_df = build_candidates_and_voting(
+        voting_df, candidates_df, ret_stats = build_candidates_and_voting(
             similar_playlists=similar_playlists,
             data_store=data_store,
             top_n_voting=llm_cfg["top_n_recommendations"],
             max_candidates_for_llm=ret_cfg["max_candidates_for_llm"],
+            return_stats=True,
         )
 
         mode = "llm_reranking"
@@ -219,17 +220,67 @@ def recommend():
             mode = "voting_fallback"
             result_df = voting_df
 
+        voting_top_keys = {
+            (str(r.song).strip().lower(), str(r.artist).strip().lower())
+            for r in voting_df.itertuples(index=False)
+        }
+        result_keys = [
+            (str(r.song).strip().lower(), str(r.artist).strip().lower())
+            for r in result_df.itertuples(index=False)
+        ]
+        overlap_count = sum(1 for k in result_keys if k in voting_top_keys)
+        promoted_count = max(len(result_df) - overlap_count, 0)
+
+        voting_mean_freq = float(voting_df["occurrences"].mean()) if not voting_df.empty else 0.0
+        result_mean_freq = float(result_df["occurrences"].mean()) if not result_df.empty else 0.0
+        voting_artist_div = (
+            len({str(r.artist).strip().lower() for r in voting_df.itertuples(index=False)}) / len(voting_df)
+            if not voting_df.empty
+            else 0.0
+        )
+        result_artist_div = (
+            len({str(r.artist).strip().lower() for r in result_df.itertuples(index=False)}) / len(result_df)
+            if not result_df.empty
+            else 0.0
+        )
+
+        sim_scores = [float(sim) for _, sim in similar_playlists]
+        process_info = {
+            "total_indexed_playlists": len(retriever.pids),
+            "embedding_dim": int(retriever.norm_matrix.shape[1]),
+            "retrieved_playlists_k": len(similar_playlists),
+            "max_similarity": round(max(sim_scores), 4) if sim_scores else 0.0,
+            "min_similarity": round(min(sim_scores), 4) if sim_scores else 0.0,
+            "total_raw_tracks": ret_stats["total_raw_tracks"],
+            "total_unique_tracks": ret_stats["total_unique_tracks"],
+            "candidate_pool_size": len(candidates_df),
+            "has_description": bool(description),
+            "description_text": description,
+            "overlap_with_voting": overlap_count,
+            "promoted_from_outside_top10": promoted_count,
+            "voting_mean_freq": round(voting_mean_freq, 2),
+            "rerank_mean_freq": round(result_mean_freq, 2),
+            "voting_artist_diversity": round(voting_artist_div * 100, 1),
+            "rerank_artist_diversity": round(result_artist_div * 100, 1),
+        }
+
         recommendations = [
             {
                 "song": row.song,
                 "artist": row.artist,
                 "uri": row.uri,
                 "count": int(getattr(row, "occurrences", 0)),
+                "voting_rank": int(getattr(row, "voting_rank", 0)),
             }
             for row in result_df.itertuples(index=False)
         ]
 
-        return jsonify({"recommendations": recommendations, "mode": mode, "model": llm_cfg["model"]})
+        return jsonify({
+            "recommendations": recommendations,
+            "mode": mode,
+            "model": llm_cfg["model"],
+            "process": process_info,
+        })
     except Exception as exc:
         print(f"Error in /recommend: {exc}")
         return jsonify({"error": f"Server error: {exc}"}), 500

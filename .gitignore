@@ -1,5 +1,6 @@
 # Database dan file indeks berukuran besar
 assets/mpd_index.sqlite
+assets/zenodo/
 
 # Python cache
 __pycache__/

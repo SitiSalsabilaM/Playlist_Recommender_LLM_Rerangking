@@ -229,6 +229,7 @@ class LlamaPlaylistReranker:
                     "album": matched.get("album", ""),
                     "duration_ms": matched.get("duration_ms", 0),
                     "occurrences": matched.get("occurrences", 1),
+                    "voting_rank": matched.get("voting_rank", 0),
                 }
             )
             if len(valid_records) >= top_n:
