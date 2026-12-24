@@ -15,7 +15,6 @@ Pengembangan dari paper **A Language Model-Based Playlist Generation Recommender
   - `build_sqlite_index.py` — (Opsional) Jika sudah punya folder CSV MPD, mengindeks CSV tersebut ke SQLite.
   - `run_batch_experiment.py` — Menjalankan eksperimen evaluasi pada test set (`subset_22.yml`).
   - `evaluate.py` — Menghitung dan membandingkan metrik `FT-C + Voting` vs `FT-C + GPT-OSS Reranking`.
-  - `recommend_online.py` — Mode interaktif online untuk input judul playlist baru dari user.
 
 ## Persiapan
 1. **Install dependencies:**
@@ -47,7 +46,7 @@ Pengembangan dari paper **A Language Model-Based Playlist Generation Recommender
    python scripts/evaluate.py
    ```
    Hasil perbandingan tersimpan di `outputs/evaluation_comparison.csv` dan `outputs/evaluation_report.json`.
-4. **Jalankan Mode Online (Input User Bebas):**
+4. **Jalankan Mode Online (Web UI):**
    ```bash
-   python scripts/recommend_online.py
+   python app/web_app.py
    ```
